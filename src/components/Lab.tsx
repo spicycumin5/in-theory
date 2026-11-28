@@ -1,16 +1,25 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ensureAudio, playChord, playSequence } from '../audio/player';
+import { ensureGuitar, pluck, stopGuitar, strum } from '../audio/guitar';
+import { fretMidi } from '../guitar/fretboard';
+import { voiceGuitarProgression } from '../guitar/shapes';
+import { shapeVoicing } from '../guitar/voicing';
+import { ChordDiagram } from './ChordDiagram';
+import { Fretboard } from './Fretboard';
+import { mutedStrings, shapeMarks } from './guitar/common';
 import { ChordStrip } from './ChordStrip';
 import { KeyMark, Keyboard } from './Keyboard';
 import { PracticePanel, usePractice } from './PracticeMode';
 import { ProgressionEditor } from './ProgressionEditor';
 import { VoicingPanel } from './VoicingPanel';
+import { VoiceGraph } from './VoiceGraph';
 import { MidiState } from '../midi/useMidi';
 import { chordSymbol } from '../theory/chords';
 import { parseNoteName } from '../theory/notes';
 import { KEYS, PRESETS, nextKeyFourths, parseProgressionText, romanLabel, transposeProgression } from '../theory/progressions';
 import { ReharmId, applyReharms } from '../theory/reharm';
 import { STYLES, StyleId, motionCost, noteMotion, upperNotes, voiceProgression } from '../theory/voicings';
+
 
 const STEPS = [
   'Pick one progression and one voicing style. Play along with targets shown until your hands know the shapes.',
@@ -33,6 +42,8 @@ export function Lab({ midi, visible }: { midi: MidiState; visible: boolean }) {
   const [loop, setLoop] = useState(true);
   const [selected, setSelected] = useState(0);
   const [playing, setPlaying] = useState<number | null>(null);
+  const [instrument, setInstrument] = useState<'piano' | 'guitar'>('piano');
+  const [movable, setMovable] = useState(false);
   const stopRef = useRef<(() => void) | null>(null);
 
   const tonic = parseNoteName(key)!;
@@ -43,9 +54,15 @@ export function Lab({ midi, visible }: { midi: MidiState; visible: boolean }) {
   }, [text, textKey, key]);
   const reharmed = useMemo(() => applyReharms(parsed.chords, parseNoteName(key)!, reharms), [parsed, key, reharms]);
   const chords = reharmed.chords;
-  const voicings = useMemo(() => voiceProgression(chords, style, { bassRoot }), [chords, style, bassRoot]);
+  const pianoVoicings = useMemo(() => voiceProgression(chords, style, { bassRoot }), [chords, style, bassRoot]);
+  const guitar = instrument === 'guitar';
+  const shapes = useMemo(
+    () => (guitar ? voiceGuitarProgression(chords, { preferOpen: !movable, noOpen: movable }) : []),
+    [guitar, chords, movable],
+  );
+  const voicings = useMemo(() => (guitar ? shapes.map(shapeVoicing) : pianoVoicings), [guitar, shapes, pianoVoicings]);
 
-  const practice = usePractice(voicings, chords, midi.held, { key, style, enabled: visible });
+  const practice = usePractice(pianoVoicings, chords, midi.held, { key, style, enabled: visible && !guitar });
 
   const stop = () => {
     stopRef.current?.();
@@ -61,24 +78,35 @@ export function Lab({ midi, visible }: { midi: MidiState; visible: boolean }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [visible]);
   useEffect(() => {
+    if (guitar) practice.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [guitar]);
+  useEffect(() => {
     if (selected >= chords.length) setSelected(Math.max(0, chords.length - 1));
   }, [chords.length, selected]);
 
   const play = async () => {
     stop();
-    await ensureAudio();
-    stopRef.current = playSequence(
-      voicings.map((v, i) => ({ midis: v.notes.map((n) => n.midi), beats: chords[i].beats })),
-      bpm,
-      loop,
-      setPlaying,
-    );
+    const steps = voicings.map((v, i) => ({ midis: v.notes.map((n) => n.midi), beats: chords[i].beats }));
+    if (guitar) {
+      await ensureGuitar();
+      stopRef.current = playSequence(steps, bpm, loop, setPlaying, (m, d) => strum(m, { dur: d + 0.6 }), stopGuitar);
+    } else {
+      await ensureAudio();
+      stopRef.current = playSequence(steps, bpm, loop, setPlaying);
+    }
   };
 
   const playOne = async (i: number) => {
-    await ensureAudio();
     const v = voicings[i];
-    if (v) playChord(v.notes.map((n) => n.midi));
+    if (!v) return;
+    if (guitar) {
+      await ensureGuitar();
+      strum(v.notes.map((n) => n.midi));
+    } else {
+      await ensureAudio();
+      playChord(v.notes.map((n) => n.midi));
+    }
   };
 
   const select = (i: number) => {
@@ -158,8 +186,22 @@ export function Lab({ midi, visible }: { midi: MidiState; visible: boolean }) {
             {bpm} bpm
             <input type="range" min={40} max={180} value={bpm} onChange={(e) => setBpm(+e.target.value)} />
           </label>
+          <div className="seg">
+            <button className={!guitar ? 'on' : ''} onClick={() => setInstrument('piano')}>
+              Piano
+            </button>
+            <button className={guitar ? 'on' : ''} onClick={() => setInstrument('guitar')}>
+              Guitar
+            </button>
+          </div>
+          {guitar && (
+            <label className="check">
+              <input type="checkbox" checked={movable} onChange={(e) => setMovable(e.target.checked)} />
+              Movable shapes only
+            </label>
+          )}
           <span className="keyinfo">
-            Key of <b>{key}</b> · {STYLES.find((s) => s.id === style)!.name}
+            Key of <b>{key}</b> · {guitar ? 'Guitar grips' : STYLES.find((s) => s.id === style)!.name}
           </span>
         </div>
 
@@ -173,14 +215,35 @@ export function Lab({ midi, visible }: { midi: MidiState; visible: boolean }) {
           onSelect={select}
         />
 
-        <Keyboard marks={marks} held={midi.held} judge={practice.active && practice.showTarget} onKey={(m) => ensureAudio().then(() => playChord([m], 1))} />
-        <div className="legend">
+        {guitar ? (
+          <div className="lab-guitar">
+            {shapes[active] && (
+              <ChordDiagram shape={shapes[active]} title={chordSymbol(chords[active])} onClick={() => playOne(active)} />
+            )}
+            <Fretboard
+              marks={shapeMarks(shapes[active], 'degree')}
+              muted={mutedStrings(shapes[active])}
+              high={movable ? 15 : 12}
+              onNote={(s, f) => ensureGuitar().then(() => pluck(fretMidi(s, f), 1.5))}
+            />
+          </div>
+        ) : (
+          <Keyboard marks={marks} held={midi.held} judge={practice.active && practice.showTarget} onKey={(m) => ensureAudio().then(() => playChord([m], 1))} />
+        )}
+        <div className="legend" hidden={guitar}>
           <span className="lh">Left hand</span>
           <span className="rh">Right hand</span>
           <span className="cm">● common tone (holds over)</span>
           <span className="ok">Played correctly</span>
           <span className="bad">Wrong note</span>
         </div>
+
+        {!hideTarget && voicings.length > 1 && (
+          <details className="panel vg-panel">
+            <summary>Voice-leading graph</summary>
+            <VoiceGraph chords={chords} voicings={voicings} active={active} onSelect={select} />
+          </details>
+        )}
 
         <div className="lower">
           {c && v && !hideTarget && (
@@ -205,6 +268,7 @@ export function Lab({ midi, visible }: { midi: MidiState; visible: boolean }) {
               {c.note && <p className="reharm-note">{c.note}</p>}
             </section>
           )}
+          {!guitar && (
           <PracticePanel
             practice={practice}
             chords={chords}
@@ -214,6 +278,7 @@ export function Lab({ midi, visible }: { midi: MidiState; visible: boolean }) {
             onNextKey={() => setKey(nextKeyFourths(key))}
             onRandomKey={() => setKey(KEYS.filter((k) => k !== key)[Math.floor(Math.random() * 11)])}
           />
+          )}
           <section className="panel steps">
             <h2>How to practice this</h2>
             <ol>

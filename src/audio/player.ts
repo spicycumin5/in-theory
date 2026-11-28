@@ -66,6 +66,8 @@ export function playSequence(
   bpm: number,
   loop: boolean,
   onStep: (i: number | null) => void,
+  play: (midis: number[], seconds: number) => void = playChord,
+  release: () => void = releaseAll,
 ): () => void {
   let cancelled = false;
   let timer: number | undefined;
@@ -77,7 +79,7 @@ export function playSequence(
       i = 0;
     }
     const dur = steps[i].beats * beat;
-    playChord(steps[i].midis, dur * 0.98);
+    play(steps[i].midis, dur * 0.98);
     onStep(i);
     timer = window.setTimeout(() => run(i + 1), dur * 1000);
   };
@@ -85,7 +87,7 @@ export function playSequence(
   return () => {
     cancelled = true;
     clearTimeout(timer);
-    releaseAll();
+    release();
     onStep(null);
   };
 }

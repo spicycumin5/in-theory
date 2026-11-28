@@ -1,22 +1,65 @@
+/*
+ * In Theory: white paper, ink, one cobalt accent.
+ * Color appears only where it carries musical meaning (hands, guide tones, tensions, results).
+ */
 :root {
-  --bg: #15171c;
-  --panel: #1d2027;
-  --panel-2: #252932;
-  --line: #323744;
-  --text: #e7e4dc;
-  --muted: #9a9ca6;
-  --accent: #e8b04b;
-  --lh: #5b9cf5;
-  --rh: #e8b04b;
-  --ok: #4cc38a;
-  --bad: #e5604f;
-  --held: #a58df0;
-  --white-key: #f4f1ea;
-  --black-key: #1a1b20;
-  font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --paper: #ffffff;
+  --wash: #f6f7f9;
+  --line: #e3e5e9;
+  --line-strong: #c9cdd4;
+  --ink: #1e2026;
+  --muted: #6a6f7a;
+
+  --accent: #2b54e0;
+  --accent-soft: #eaeffd;
+  --tension: #e2412f;
+  --ok: #1f9d60;
+  --bad: #e2412f;
+  --held: #7b5ce0;
+
+  /* Piano hands: lighter tints fill keys, darker tones color text. */
+  --lh: #7d9af0;
+  --lh-text: #2b54e0;
+  --rh: #f5b83d;
+  --rh-text: #a86a00;
+
+  /* Guitar degree roles */
+  --g-root: var(--ink);
+  --g-guide: var(--accent);
+  --g-tension: var(--tension);
+  --g-chord: var(--paper);
+  --g-scale: var(--paper);
+
+  /* CAGED forms */
+  --form-C: #2b54e0;
+  --form-A: #e2412f;
+  --form-G: #1f9d60;
+  --form-E: #e99a0b;
+  --form-D: #7b5ce0;
+
+  /* Aliases used by older rules */
+  --text: var(--ink);
+  --bg: var(--paper);
+  --panel: var(--paper);
+  --panel-2: var(--wash);
+
+  font-family: 'Schibsted Grotesk', system-ui, -apple-system, 'Segoe UI', sans-serif;
   font-size: 14px;
-  color: var(--text);
-  background: var(--bg);
+  line-height: 1.4;
+  color: var(--ink);
+  background: var(--paper);
+}
+
+/* Tabular figures only where numbers line up; this face widens punctuation under tnum. */
+.tempo,
+.score,
+.notes,
+.times,
+.mastery,
+.change-count b,
+.fb-num,
+.d-base {
+  font-variant-numeric: tabular-nums;
 }
 
 * {
@@ -25,7 +68,7 @@
 
 body {
   margin: 0;
-  background: var(--bg);
+  background: var(--paper);
 }
 
 button,
@@ -36,41 +79,51 @@ input {
   color: inherit;
 }
 
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 button {
-  background: var(--panel-2);
-  border: 1px solid var(--line);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
   border-radius: 6px;
-  padding: 6px 10px;
+  padding: 6px 11px;
   cursor: pointer;
 }
 
 button:hover:not(:disabled) {
-  border-color: var(--muted);
+  border-color: var(--ink);
 }
 
 button:disabled {
-  opacity: 0.45;
+  opacity: 0.4;
   cursor: default;
 }
 
 button.primary {
   background: var(--accent);
   border-color: var(--accent);
-  color: #1b1405;
+  color: #fff;
   font-weight: 600;
 }
 
+button.primary:hover:not(:disabled) {
+  background: #2146c4;
+  border-color: #2146c4;
+}
+
 button.on {
-  background: var(--accent);
-  border-color: var(--accent);
-  color: #1b1405;
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
 }
 
 select,
 textarea {
   width: 100%;
-  background: var(--bg);
-  border: 1px solid var(--line);
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
   border-radius: 6px;
   padding: 6px 8px;
 }
@@ -80,10 +133,16 @@ textarea {
   resize: vertical;
 }
 
+[hidden] {
+  display: none !important;
+}
+
+/* ---------------------------------------------------------------- Shell */
+
 .app {
   max-width: 1500px;
   margin: 0 auto;
-  padding: 16px;
+  padding: 0 20px 32px;
 }
 
 header {
@@ -92,19 +151,43 @@ header {
   align-items: center;
   flex-wrap: wrap;
   gap: 12px;
-  margin-bottom: 16px;
+  padding: 14px 0;
+  margin-bottom: 18px;
+  border-bottom: 1px solid var(--line);
 }
 
 h1 {
   margin: 0;
-  font-size: 22px;
-  letter-spacing: 0.02em;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
-h1 .unused {
-  color: var(--accent);
-  font-weight: 400;
-  margin-left: 6px;
+.tabs {
+  display: flex;
+  gap: 2px;
+  margin-right: auto;
+  margin-left: 20px;
+}
+
+.tabs button {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: var(--muted);
+  padding: 8px 12px;
+  box-shadow: inset 0 -2px 0 transparent;
+}
+
+.tabs button:hover:not(:disabled) {
+  color: var(--ink);
+}
+
+.tabs button.on {
+  background: transparent;
+  color: var(--ink);
+  font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--ink);
 }
 
 .midi {
@@ -124,10 +207,14 @@ h1 .unused {
   color: var(--bad);
 }
 
+.midi .check {
+  color: var(--ink);
+}
+
 .layout {
   display: grid;
   grid-template-columns: 340px 1fr;
-  gap: 16px;
+  gap: 18px;
   align-items: start;
 }
 
@@ -146,15 +233,16 @@ main {
 }
 
 .panel {
-  background: var(--panel);
+  background: var(--paper);
   border: 1px solid var(--line);
   border-radius: 10px;
-  padding: 14px;
+  padding: 14px 16px;
 }
 
 .panel h2 {
   margin: 0 0 10px;
-  font-size: 15px;
+  font-size: 16px;
+  font-weight: 700;
 }
 
 .panel h2 span {
@@ -164,17 +252,15 @@ main {
 }
 
 .panel h3 {
-  margin: 12px 0 6px;
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
+  margin: 4px 0 10px;
+  font-size: 14px;
+  font-weight: 600;
 }
 
 .field {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
   margin-bottom: 8px;
 }
 
@@ -185,19 +271,20 @@ main {
 
 .hint {
   color: var(--muted);
-  font-size: 12.5px;
-  line-height: 1.45;
+  font-size: 13px;
+  line-height: 1.5;
   margin: 4px 0 8px;
+  max-width: 78ch;
 }
 
 .error {
   color: var(--bad);
-  font-size: 12.5px;
+  font-size: 13px;
 }
 
 .row {
   display: flex;
-  gap: 8px;
+  gap: 6px;
   align-items: center;
 }
 
@@ -288,7 +375,6 @@ main {
   align-items: center;
   gap: 8px;
   color: var(--muted);
-  font-variant-numeric: tabular-nums;
 }
 
 .tempo input {
@@ -301,10 +387,12 @@ main {
 }
 
 .keyinfo b {
-  color: var(--text);
+  color: var(--ink);
 }
 
-/* Chord strip: 12 grid units per 4/4 bar, 4 bars per row. */
+/* ---------------------------------------------------------------- Chord strip */
+
+/* 12 grid units per 4/4 bar, 4 bars per row. */
 .strip {
   display: grid;
   grid-template-columns: repeat(48, 1fr);
@@ -324,7 +412,8 @@ main {
   gap: 2px;
   padding: 8px;
   min-width: 0;
-  background: var(--panel);
+  background: var(--paper);
+  border: 1px solid var(--line);
   border-radius: 8px;
   text-align: left;
   overflow: hidden;
@@ -332,16 +421,16 @@ main {
 
 .card.changed {
   border-style: dashed;
-  border-color: #7a6232;
-}
-
-.card.active {
-  border: 1px solid var(--accent);
-  box-shadow: 0 0 0 1px var(--accent);
+  border-color: var(--accent);
 }
 
 .card.done {
   border-color: var(--ok);
+}
+
+.card.active {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
 }
 
 .roman {
@@ -351,7 +440,7 @@ main {
 
 .symbol {
   font-size: 17px;
-  font-weight: 600;
+  font-weight: 700;
   white-space: nowrap;
 }
 
@@ -370,7 +459,6 @@ main {
   margin-top: 4px;
   width: 100%;
   font-size: 11.5px;
-  font-variant-numeric: tabular-nums;
 }
 
 .note {
@@ -384,11 +472,11 @@ main {
 }
 
 .note.lh b {
-  color: var(--lh);
+  color: var(--lh-text);
 }
 
 .note.rh b {
-  color: var(--rh);
+  color: var(--rh-text);
 }
 
 .note span {
@@ -405,26 +493,27 @@ main {
   color: var(--ok);
 }
 
-/* Keyboard */
+/* ---------------------------------------------------------------- Keyboard */
+
 .keyboard {
   width: 100%;
   height: auto;
   display: block;
-  background: var(--panel);
+  background: var(--wash);
   border-radius: 10px;
-  padding: 8px;
+  padding: 10px;
 }
 
 .k-white {
-  fill: var(--white-key);
-  stroke: #8a877e;
-  stroke-width: 0.6;
+  fill: #fff;
+  stroke: var(--line-strong);
+  stroke-width: 0.8;
   cursor: pointer;
 }
 
 .k-black {
-  fill: var(--black-key);
-  stroke: #000;
+  fill: var(--ink);
+  stroke: var(--ink);
   cursor: pointer;
 }
 
@@ -437,36 +526,36 @@ main {
 }
 
 .k-ok {
-  fill: var(--ok);
+  fill: #5cc792;
 }
 
 .k-bad {
-  fill: var(--bad);
+  fill: #f08273;
 }
 
 .k-held {
-  fill: var(--held);
+  fill: #a993ef;
 }
 
 .k-label text {
   font-size: 9.5px;
   font-weight: 700;
-  fill: #14161b;
+  fill: var(--ink);
 }
 
 .k-common {
-  fill: #14161b;
+  fill: var(--ink);
 }
 
 .k-c {
   font-size: 8px;
-  fill: #8a877e;
+  fill: var(--muted);
   pointer-events: none;
 }
 
 .legend {
   display: flex;
-  gap: 14px;
+  gap: 16px;
   flex-wrap: wrap;
   font-size: 12px;
   color: var(--muted);
@@ -477,8 +566,8 @@ main {
   display: inline-block;
   width: 10px;
   height: 10px;
-  border-radius: 2px;
-  margin-right: 5px;
+  border-radius: 50%;
+  margin-right: 6px;
   vertical-align: -1px;
 }
 
@@ -502,6 +591,8 @@ main {
   display: none;
 }
 
+/* ---------------------------------------------------------------- Detail panels */
+
 .lower {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
@@ -511,6 +602,7 @@ main {
 
 .formula {
   font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 13px;
   color: var(--accent);
   margin: 0 0 8px;
 }
@@ -518,26 +610,26 @@ main {
 .notelist {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px 12px;
+  gap: 4px 14px;
   margin: 0 0 8px;
-  font-variant-numeric: tabular-nums;
 }
 
 .notelist .lh b {
-  color: var(--lh);
+  color: var(--lh-text);
 }
 
 .notelist .rh b {
-  color: var(--rh);
+  color: var(--rh-text);
 }
 
 .reharm-note {
-  background: var(--panel-2);
+  background: var(--wash);
   border-left: 3px solid var(--accent);
-  padding: 8px 10px;
-  border-radius: 4px;
+  padding: 9px 12px;
+  border-radius: 0 6px 6px 0;
   margin: 0;
-  line-height: 1.45;
+  line-height: 1.5;
+  max-width: 78ch;
 }
 
 .practice.hit {
@@ -548,7 +640,6 @@ main {
 .times {
   margin: 0 0 8px;
   padding-left: 20px;
-  font-variant-numeric: tabular-nums;
 }
 
 .times li span {
@@ -563,37 +654,13 @@ main {
 .steps ol {
   margin: 0;
   padding-left: 18px;
-  line-height: 1.5;
+  line-height: 1.55;
   color: var(--muted);
+  max-width: 80ch;
 }
 
 .steps li + li {
   margin-top: 4px;
-}
-
-[hidden] {
-  display: none !important;
-}
-
-.tabs {
-  display: flex;
-  gap: 4px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 8px;
-  padding: 3px;
-  margin-right: auto;
-  margin-left: 12px;
-}
-
-.tabs button {
-  border: none;
-  background: transparent;
-}
-
-.tabs button.on {
-  background: var(--accent);
-  color: #1b1405;
 }
 
 button.link {
@@ -605,7 +672,8 @@ button.link {
   font-size: 12.5px;
 }
 
-/* Daily Drill */
+/* ---------------------------------------------------------------- Daily Drill */
+
 .drill,
 .ear {
   display: flex;
@@ -639,7 +707,7 @@ button.link {
 .boxes i {
   width: 14px;
   height: 6px;
-  border-radius: 2px;
+  border-radius: 3px;
   background: var(--line);
 }
 
@@ -681,27 +749,27 @@ button.link {
   width: 26px;
   height: 22px;
   border-radius: 4px;
-  background: var(--panel-2);
+  background: var(--wash);
   border: 1px solid var(--line);
 }
 
-.mastery i.m0 { background: #5a3a30; }
-.mastery i.m1 { background: #2c4a3c; }
-.mastery i.m2 { background: #2f6048; }
-.mastery i.m3 { background: #357655; }
-.mastery i.m4 { background: #3a8d62; }
-.mastery i.m5 { background: #40a56f; }
-.mastery i.m6 { background: #4cc38a; }
+.mastery i.m0 { background: #fbe3df; border-color: #f4c6be; }
+.mastery i.m1 { background: #e3f4eb; border-color: #cde9da; }
+.mastery i.m2 { background: #c4e8d4; border-color: #b0dec5; }
+.mastery i.m3 { background: #9bd7b7; border-color: #8acfa9; }
+.mastery i.m4 { background: #6ec497; border-color: #5fbb8a; }
+.mastery i.m5 { background: #42af78; border-color: #3aa56f; }
+.mastery i.m6 { background: var(--ok); border-color: var(--ok); }
 
 .mastery i.due {
   border: 2px solid var(--accent);
 }
 
-/* Ear trainer */
+/* ---------------------------------------------------------------- Ear trainer */
+
 .score {
   margin-left: auto;
   color: var(--muted);
-  font-variant-numeric: tabular-nums;
 }
 
 .ear-q {
@@ -731,13 +799,13 @@ button.big {
 .options button.right {
   background: var(--ok);
   border-color: var(--ok);
-  color: #0b2017;
+  color: #fff;
 }
 
 .options button.wrong {
   background: var(--bad);
   border-color: var(--bad);
-  color: #2a0c07;
+  color: #fff;
 }
 
 .verdict {
@@ -752,4 +820,862 @@ button.big {
 
 .verdict.bad {
   color: var(--bad);
+}
+
+/* ---------------------------------------------------------------- Guitar */
+
+.guitar {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.guitar .panel {
+  margin: 0;
+}
+
+.sep {
+  width: 1px;
+  align-self: stretch;
+  background: var(--line);
+  margin: 0 6px;
+}
+
+.seg {
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.seg button {
+  border: none;
+  border-radius: 0;
+}
+
+.g-controls {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: 14px;
+  align-items: start;
+}
+
+@media (max-width: 760px) {
+  .g-controls {
+    grid-template-columns: 1fr;
+  }
+}
+
+.g-kind {
+  color: var(--muted);
+  font-size: 12px;
+  margin-right: 2px;
+}
+
+.g-prog {
+  flex: 1;
+  min-width: 220px;
+}
+
+.g-prog input {
+  width: 100%;
+  background: var(--paper);
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  padding: 6px 8px;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+}
+
+.g-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  gap: 12px;
+  align-items: start;
+}
+
+.g-split > div {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+
+@media (max-width: 1000px) {
+  .g-split {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Fretboard: drawn like a printed chord chart, light board, grey frets, ink strings. */
+
+.fretboard-wrap {
+  overflow-x: auto;
+  background: var(--wash);
+  border-radius: 10px;
+  padding: 10px;
+}
+
+.fretboard {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 230px;
+  min-width: 640px;
+}
+
+.fb-wood {
+  fill: #fff;
+  stroke: var(--line);
+}
+
+.fb-fret {
+  stroke: var(--line-strong);
+  stroke-width: 1.5;
+}
+
+.fb-nut {
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+
+.fb-string {
+  stroke: #8a909a;
+}
+
+.fb-inlay {
+  fill: var(--line);
+}
+
+.fb-name,
+.fb-num {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.fb-num.on {
+  fill: var(--ink);
+  font-weight: 600;
+}
+
+.fb-muted {
+  fill: var(--muted);
+  font-size: 12px;
+}
+
+.fb-hit {
+  fill: transparent;
+  cursor: pointer;
+}
+
+.fb-hit:hover {
+  fill: rgba(43, 84, 224, 0.07);
+}
+
+.fb-dot circle {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+.fb-dot text {
+  font-size: 10px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.fb-dot.root circle {
+  fill: var(--ink);
+}
+
+.fb-dot.guide circle {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+
+.fb-dot.tension circle {
+  fill: var(--tension);
+  stroke: var(--tension);
+}
+
+.fb-dot.root text,
+.fb-dot.guide text,
+.fb-dot.tension text {
+  fill: #fff;
+}
+
+.fb-dot.scale circle {
+  stroke: #9aa0aa;
+}
+
+.fb-dot.ghost circle {
+  fill: var(--line);
+  stroke: none;
+}
+
+.fb-dot.form-C circle {
+  fill: var(--form-C);
+  stroke: var(--form-C);
+}
+.fb-dot.form-A circle {
+  fill: var(--form-A);
+  stroke: var(--form-A);
+}
+.fb-dot.form-G circle {
+  fill: var(--form-G);
+  stroke: var(--form-G);
+}
+.fb-dot.form-E circle {
+  fill: var(--form-E);
+  stroke: var(--form-E);
+}
+.fb-dot.form-D circle {
+  fill: var(--form-D);
+  stroke: var(--form-D);
+}
+
+.fb-dot[class*='form-'] text {
+  fill: #fff;
+}
+
+.fb-dot .fb-ring {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 2;
+}
+
+.fb-dot.pulse circle:not(.fb-ring) {
+  stroke: var(--accent);
+  stroke-width: 4;
+}
+
+/* Legend swatches mirror the dots. */
+
+.g-legend span::before {
+  border: 1.4px solid transparent;
+}
+.g-legend .g-root::before {
+  background: var(--ink);
+}
+.g-legend .g-guide::before {
+  background: var(--accent);
+}
+.g-legend .g-chord::before {
+  background: var(--paper);
+  border-color: var(--ink);
+}
+.g-legend .g-tension::before {
+  background: var(--tension);
+}
+.g-legend .g-scale::before {
+  background: var(--paper);
+  border-color: #9aa0aa;
+}
+.g-legend span:not([class])::before {
+  display: none;
+}
+.g-legend .form-C::before {
+  background: var(--form-C);
+}
+.g-legend .form-A::before {
+  background: var(--form-A);
+}
+.g-legend .form-G::before {
+  background: var(--form-G);
+}
+.g-legend .form-E::before {
+  background: var(--form-E);
+}
+.g-legend .form-D::before {
+  background: var(--form-D);
+}
+
+.g-tension-text {
+  color: var(--tension);
+}
+
+.notelist .g-root b {
+  color: var(--ink);
+}
+.notelist .g-guide b {
+  color: var(--accent);
+}
+.notelist .g-chord b {
+  color: var(--muted);
+}
+.notelist .g-tension b {
+  color: var(--tension);
+}
+
+.form-btn {
+  box-shadow: inset 3px 0 0 var(--form-color, transparent);
+}
+.form-btn.form-C {
+  --form-color: var(--form-C);
+}
+.form-btn.form-A {
+  --form-color: var(--form-A);
+}
+.form-btn.form-G {
+  --form-color: var(--form-G);
+}
+.form-btn.form-E {
+  --form-color: var(--form-E);
+}
+.form-btn.form-D {
+  --form-color: var(--form-D);
+}
+
+/* Chord diagrams */
+
+.diagrams,
+.ladder {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.diagram {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 10px 6px;
+  background: var(--paper);
+  border-color: var(--line);
+  border-radius: 8px;
+}
+
+.diagram.active {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 1px var(--ink);
+}
+
+.d-title {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.d-sub {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.d-nut {
+  stroke: var(--ink);
+  stroke-width: 4;
+}
+
+.d-fret {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.d-string {
+  stroke: #8a909a;
+  stroke-width: 1;
+}
+
+.d-string.changed {
+  stroke: var(--accent);
+  stroke-width: 2;
+  opacity: 0.45;
+}
+
+.d-base {
+  fill: var(--muted);
+  font-size: 11px;
+}
+
+.d-mute {
+  fill: var(--muted);
+  font-size: 10px;
+}
+
+.d-open {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+.d-open.root {
+  fill: var(--ink);
+}
+.d-open.guide {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.d-open.tension {
+  fill: var(--tension);
+  stroke: var(--tension);
+}
+
+.d-barre {
+  fill: var(--ink);
+  opacity: 0.12;
+}
+
+.d-dot circle {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+.d-dot.root circle {
+  fill: var(--ink);
+}
+.d-dot.guide circle {
+  fill: var(--accent);
+  stroke: var(--accent);
+}
+.d-dot.tension circle {
+  fill: var(--tension);
+  stroke: var(--tension);
+}
+.d-dot.changed circle {
+  stroke: var(--ink);
+  stroke-width: 2.4;
+}
+
+.d-dot text {
+  font-size: 9px;
+  font-weight: 700;
+  fill: var(--ink);
+}
+
+.d-dot.root text,
+.d-dot.guide text,
+.d-dot.tension text {
+  fill: #fff;
+}
+
+.d-label {
+  font-size: 9.5px;
+  font-weight: 600;
+  fill: var(--muted);
+}
+.d-label.root {
+  fill: var(--ink);
+  font-weight: 800;
+}
+.d-label.guide {
+  fill: var(--accent);
+}
+.d-label.tension {
+  fill: var(--tension);
+}
+.d-label.changed {
+  text-decoration: underline;
+}
+
+/* One-minute changes */
+
+.changes {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  margin-top: 8px;
+}
+
+.change-count {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 110px;
+}
+
+.change-count b {
+  font-size: 34px;
+  font-weight: 800;
+  line-height: 1;
+  color: var(--ink);
+}
+
+.change-count small {
+  color: var(--muted);
+  text-align: center;
+}
+
+.beats {
+  display: flex;
+  gap: 5px;
+}
+
+.beats span {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--line);
+}
+
+.beats span.on {
+  background: var(--accent);
+}
+
+/* Tab grid for picking patterns */
+
+.tab-grid {
+  display: grid;
+  gap: 0;
+  font-family: ui-monospace, 'Cascadia Code', Consolas, monospace;
+  font-size: 13px;
+  margin-bottom: 6px;
+}
+
+.tab-grid > span {
+  text-align: center;
+  padding: 3px 0;
+}
+
+.t-count {
+  color: var(--muted);
+}
+
+.t-hit {
+  color: var(--accent);
+  font-weight: 700;
+  border-bottom: 1px solid var(--line);
+}
+
+.t-name {
+  color: var(--muted);
+  text-align: right !important;
+  padding-right: 6px !important;
+  font-size: 11px;
+}
+
+.t-cell {
+  background: linear-gradient(
+    to bottom,
+    transparent calc(50% - 0.5px),
+    var(--line-strong) calc(50% - 0.5px),
+    var(--line-strong) calc(50% + 0.5px),
+    transparent calc(50% + 0.5px)
+  );
+  font-weight: 700;
+}
+
+.t-cell:not(:empty) {
+  background: none;
+}
+
+.now {
+  background-color: var(--accent-soft) !important;
+}
+
+/* Guitar view in the Progression Lab */
+
+.lab-guitar {
+  display: flex;
+  gap: 10px;
+  align-items: stretch;
+}
+
+.lab-guitar .fretboard-wrap {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+    animation: none !important;
+  }
+}
+
+/* ---------------------------------------------------------------- Harmony */
+
+:root {
+  --inv-0: var(--ink);
+  --inv-1: var(--accent);
+  --inv-2: #1f9d60;
+  --inv-3: #e99a0b;
+}
+
+/* Voice-leading graph: each voice drawn as a line from chord to chord. */
+
+.vg-wrap {
+  overflow-x: auto;
+}
+
+.vg {
+  display: block;
+}
+
+.vg-active {
+  fill: var(--accent-soft);
+}
+
+.vg-col {
+  cursor: pointer;
+}
+
+.vg-octave {
+  stroke: var(--line);
+  stroke-dasharray: 2 3;
+}
+
+.vg-oct-label {
+  fill: var(--muted);
+  font-size: 10px;
+}
+
+.vg-symbol {
+  fill: var(--ink);
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.vg-link {
+  stroke-width: 2.4;
+  stroke-linecap: round;
+}
+
+.vg-link.vg-hold {
+  stroke: var(--line-strong);
+  stroke-width: 3.5;
+}
+
+.vg-link.vg-step {
+  stroke: var(--accent);
+}
+
+.vg-link.vg-skip {
+  stroke: var(--inv-3);
+}
+
+.vg-link.vg-leap {
+  stroke: var(--tension);
+  stroke-dasharray: 5 3;
+}
+
+.vg-note circle {
+  fill: var(--paper);
+  stroke: var(--ink);
+  stroke-width: 1.4;
+}
+
+.vg-note text {
+  font-size: 8.5px;
+  font-weight: 700;
+  fill: var(--ink);
+  pointer-events: none;
+}
+
+.vg-note.bass circle {
+  fill: var(--ink);
+}
+
+.vg-note.bass text {
+  fill: #fff;
+}
+
+.vg-legend {
+  margin-top: 6px;
+}
+
+.vg-legend span::before {
+  width: 16px;
+  height: 3px;
+  border-radius: 2px;
+  vertical-align: 3px;
+}
+
+.vg-legend .vg-hold::before {
+  background: var(--line-strong);
+  height: 4px;
+}
+.vg-legend .vg-step::before {
+  background: var(--accent);
+}
+.vg-legend .vg-skip::before {
+  background: var(--inv-3);
+}
+.vg-legend .vg-leap::before {
+  background: repeating-linear-gradient(to right, var(--tension) 0 5px, transparent 5px 8px);
+}
+.vg-legend .vg-bass::before {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink);
+  vertical-align: -1px;
+}
+
+details.vg-panel summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+details.vg-panel[open] summary {
+  margin-bottom: 10px;
+}
+
+/* Inversions */
+
+.inv-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+.inv-card {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.inv-card.playing {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 1px var(--accent);
+}
+
+.inv-card .hint {
+  margin: 0;
+}
+
+.inv-card .keyboard {
+  padding: 6px;
+}
+
+.inv-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+}
+
+.inv-head h2 {
+  margin: 0;
+}
+
+.inv-fig {
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.inv-symbol {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1;
+}
+
+.fb-dot.inv-0 circle {
+  fill: var(--inv-0);
+  stroke: var(--inv-0);
+}
+.fb-dot.inv-1 circle {
+  fill: var(--inv-1);
+  stroke: var(--inv-1);
+}
+.fb-dot.inv-2 circle {
+  fill: var(--inv-2);
+  stroke: var(--inv-2);
+}
+.fb-dot.inv-3 circle {
+  fill: var(--inv-3);
+  stroke: var(--inv-3);
+}
+.fb-dot[class*='inv-'] text {
+  fill: #fff;
+}
+
+.g-legend .inv-0::before {
+  background: var(--inv-0);
+}
+.g-legend .inv-1::before {
+  background: var(--inv-1);
+}
+.g-legend .inv-2::before {
+  background: var(--inv-2);
+}
+.g-legend .inv-3::before {
+  background: var(--inv-3);
+}
+
+.form-btn.inv-btn-0 {
+  --form-color: var(--inv-0);
+}
+.form-btn.inv-btn-1 {
+  --form-color: var(--inv-1);
+}
+.form-btn.inv-btn-2 {
+  --form-color: var(--inv-2);
+}
+.form-btn.inv-btn-3 {
+  --form-color: var(--inv-3);
+}
+
+/* Progressions in context */
+
+.lesson-group + .lesson-group {
+  margin-top: 12px;
+}
+
+.lesson-group h3 {
+  margin: 0 0 6px;
+}
+
+button.lesson {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border: none;
+  border-radius: 6px;
+  padding: 7px 10px;
+  margin-bottom: 2px;
+}
+
+button.lesson:hover:not(:disabled) {
+  background: var(--wash);
+}
+
+button.lesson.on {
+  background: var(--ink);
+  color: #fff;
+}
+
+.ctx-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(104px, 1fr));
+  gap: 6px;
+}
+
+.role {
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.role::before {
+  content: '';
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  margin-right: 5px;
+  background: currentColor;
+  vertical-align: 1px;
+}
+
+.role-home {
+  color: var(--ink);
+}
+.role-passing {
+  color: var(--accent);
+}
+.role-neighbor,
+.role-pedal,
+.role-suspension {
+  color: #7b5ce0;
+}
+.role-approach {
+  color: var(--tension);
+}
+.role-dominant {
+  color: #b87400;
+}
+.role-predominant {
+  color: var(--inv-2);
 }
