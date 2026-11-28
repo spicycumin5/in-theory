@@ -2,15 +2,19 @@ import { useState } from 'react';
 import { ensureAudio, noteOff, noteOn } from './audio/player';
 import { DailyDrill } from './components/DailyDrill';
 import { EarTrainer } from './components/EarTrainer';
+import { Guitar } from './components/Guitar';
+import { Harmony } from './components/Harmony';
 import { Lab } from './components/Lab';
 import { useMidi } from './midi/useMidi';
 
-type Tab = 'lab' | 'drill' | 'ear';
+type Tab = 'lab' | 'harmony' | 'drill' | 'ear' | 'guitar';
 
 const TABS: { id: Tab; name: string }[] = [
   { id: 'lab', name: 'Progression Lab' },
+  { id: 'harmony', name: 'Harmony' },
   { id: 'drill', name: 'Daily Drill' },
   { id: 'ear', name: 'Ear Trainer' },
+  { id: 'guitar', name: 'Guitar' },
 ];
 
 export default function App() {
@@ -58,8 +62,10 @@ export default function App() {
       </header>
 
       <Lab midi={midi} visible={tab === 'lab'} />
+      <Harmony visible={tab === 'harmony'} />
       <DailyDrill midi={midi} visible={tab === 'drill'} />
       <EarTrainer visible={tab === 'ear'} />
+      <Guitar visible={tab === 'guitar'} />
     </div>
   );
 }
