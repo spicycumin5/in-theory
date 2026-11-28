@@ -100,7 +100,7 @@ export function normalizeSuffix(raw: string): string {
   s = s.replace(/^Δ/, 'maj');
   if (/^(\+|aug)$/.test(s)) return 'aug';
   if (/^(\+7|7\+|7\+5|aug7|7aug)$/.test(s)) return '7#5';
-  s = s.replace(/^(m|min|mi|-)(M|Maj|maj|ma|Ma|Δ)/, 'mmaj');
+  s = s.replace(/^(m|min|mi|-)(Maj|maj|Ma|ma|M|Δ)/, 'mmaj');
   if (s === 'mmaj') return 'mmaj7';
   s = s.replace(/^(min|mi|-)/, 'm');
   s = s.replace(/^(ø|h)7?$/, 'm7b5').replace(/^(ø|h)9$/, 'm9b5').replace(/^(ø|h)11$/, 'm11b5');
