@@ -8,6 +8,7 @@ A browser tool for turning piano harmony knowledge into playing: voicings, voice
 - **Harmony**, on piano or guitar:
   - **Inversions:** every inversion of triads and 7th chords, as slash chords with figured bass. Guitar shows them on each string set (drop 2 for 7ths) as a ladder up the neck.
   - **Progressions in context:** guided lessons on voice leading, guide tones, passing diminished chords, stepwise bass lines, line clichés, neighbor chords, the cadential 6/4 and approach chords. A voice-leading graph shows every voice's motion, and a toggle compares the smooth version with root-position blocks.
+  - **Chord extensions:** lessons on every extension and alteration (6, add9, 6/9, sus, maj7/9/13, #11, m6/m(maj7), ø and °7, 9/13, sus b9, b9/#9/b13/alt, b5 vs #11, #5 vs b13), with a degree table for each chord, all-notes and playable voicings, and the chord heard in a short progression. Rules of thumb explain which tensions fit which chord and when to raise or lower them.
 - **Daily Drill**: spaced repetition over style × progression × key cards, graded from your MIDI timing (or self-graded).
 - **Ear Trainer**: chord quality, function in key (incl. borrowed chords) and "what changed?" reharmonization recognition.
 - **Guitar**: the same theory on the fretboard.

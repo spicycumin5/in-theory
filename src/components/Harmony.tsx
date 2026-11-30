@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { ContextView } from './harmony/ContextView';
+import { ExtensionLessonsView } from './harmony/ExtensionLessonsView';
 import { Instrument, InversionsView } from './harmony/InversionsView';
 import { KeyPicker } from './guitar/common';
 
-type Mode = 'inversions' | 'context';
+type Mode = 'inversions' | 'context' | 'extensions';
 
 const PREFS_KEY = 'intheory.harmony';
 
@@ -44,6 +45,9 @@ export function Harmony({ visible }: { visible: boolean }) {
           <button className={mode === 'context' ? 'on' : ''} onClick={() => set({ mode: 'context' })}>
             Progressions in context
           </button>
+          <button className={mode === 'extensions' ? 'on' : ''} onClick={() => set({ mode: 'extensions' })}>
+            Chord extensions
+          </button>
           <span className="sep" />
           <div className="seg">
             <button className={instrument === 'piano' ? 'on' : ''} onClick={() => set({ instrument: 'piano' })}>
@@ -54,11 +58,13 @@ export function Harmony({ visible }: { visible: boolean }) {
             </button>
           </div>
         </div>
-        <KeyPicker value={key} onChange={(k) => set({ key: k })} label={mode === 'inversions' ? 'Root' : 'Key'} />
+        <KeyPicker value={key} onChange={(k) => set({ key: k })} label={mode === 'context' ? 'Key' : 'Root'} />
       </section>
 
       {mode === 'inversions' ? (
         <InversionsView rootName={key} instrument={instrument} visible={visible} />
+      ) : mode === 'extensions' ? (
+        <ExtensionLessonsView rootName={key} instrument={instrument} visible={visible} />
       ) : (
         <ContextView keyName={key} instrument={instrument} visible={visible} />
       )}
